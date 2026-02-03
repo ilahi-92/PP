@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPM Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Login Page */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo-box {
+            display: inline-block;
+            background: #d32f2f;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .login-title { text-align: center; margin: 20px 0; color: #333; font-size: 28px; }
+        .login-subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #555; font-weight: 600; }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .login-btn:hover { background: #b71c1c; }
+        .login-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 14px;
+        }
+        .success-msg {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 14px;
+        }
+
+        /* Dashboard */
+        .dashboard { display: none; }
+
+        .header {
+            background: #d32f2f;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header-logo { font-size: 20px; font-weight: bold; letter-spacing: 2px; }
+        .header-right { display: flex; gap: 20px; align-items: center; }
+        .user-info { font-size: 14px; }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .container {
+            max-width: 1800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .info-banner {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-percentage {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .stat-card.blue .stat-value { color: #2196f3; }
+        .stat-card.green .stat-value { color: #4caf50; }
+        .stat-card.orange .stat-value { color: #ff9800; }
+        .stat-card.red .stat-value { color: #d32f2f; }
+        .stat-card.purple .stat-value { color: #9c27b0; }
+        .stat-card.teal .stat-value { color: #00796b; }
+
+        .stat-percentage.good { color: #4caf50; }
+        .stat-percentage.warning { color: #ff9800; }
+        .stat-percentage.critical { color: #d32f2f; }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 2px solid #d32f2f;
+            padding-bottom: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Top/Bottom Lists */
+        .top-bottom-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .list-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .list-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d32f2f;
+        }
+
+        .host-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border-left: 4px solid #e0e0e0;
+        }
+
+        .host-list-item.good { border-left-color: #4caf50; }
+        .host-list-item.warning { border-left-color: #ff9800; }
+        .host-list-item.critical { border-left-color: #d32f2f; }
+
+        .host-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .host-score {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .host-score.good { color: #4caf50; }
+        .host-score.warning { color: #ff9800; }
+        .host-score.critical { color: #d32f2f; }
+
+        /* Excluded Hosts Info */
+        .excluded-hosts-info {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .excluded-hosts-info.show {
+            display: block;
+        }
+
+        .excluded-badge {
+            background: #ff5722;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        select, input, button {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input {
+            min-width: 300px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .export-btn {
+            background: #4caf50;
+        }
+
+        .export-btn:hover {
+            background: #45a049;
+        }
+
+        .clear-btn {
+            background: #f44336;
+        }
+
+        .clear-btn:hover {
+            background: #da190b;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            font-size: 11px;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-monitored {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .compliance-score {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .compliance-score.excellent { background: #c8e6c9; color: #2e7d32; }
+        .compliance-score.good { background: #fff9c4; color: #f57f17; }
+        .compliance-score.poor { background: #ffcdd2; color: #c62828; }
+
+        .patch-status {
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .patch-status.current { background: #c8e6c9; color: #2e7d32; }
+        .patch-status.warning { background: #fff9c4; color: #f57f17; }
+        .patch-status.critical { background: #ffcdd2; color: #c62828; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .host-count {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            .chart-container {
+                height: 250px;
+            }
+            input {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <div class="logo-box">ZABBIX</div>
+            </div>
+            <h2 class="login-title">Sign In</h2>
+            <p class="login-subtitle">Use your Zabbix credentials</p>
+
+            <div id="errorMsg" class="error-msg"></div>
+            <div id="successMsg" class="success-msg"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" id="loginBtn" class="login-btn">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPage" class="dashboard">
+        <div class="header">
+            <div class="header-logo">PPM Dashboard</div>
+            <div class="header-right">
+                <div class="user-info">👤 <span id="currentUser"></span></div>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="info-banner">
+                🔐 Authenticated with Zabbix Server
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-label">Total Hosts</div>
+                    <div class="stat-value" id="totalHosts">0</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-label">Avg Compliance</div>
+                    <div class="stat-value" id="avgCompliance">0%</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-label">CrowdStrike</div>
+                    <div class="stat-value" id="crowdstrikeCount">0</div>
+                    <div class="stat-percentage" id="crowdstrikePercent">0%</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-label">Tenable</div>
+                    <div class="stat-value" id="tenableCount">0</div>
+                    <div class="stat-percentage" id="tenablePercent">0%</div>
+                </div>
+                <div class="stat-card teal">
+                    <div class="stat-label">Wazuh (Windows)</div>
+                    <div class="stat-value" id="wazuhCount">0</div>
+                    <div class="stat-percentage" id="wazuhPercent">0%</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-title">📊 Overall Security Tool Coverage</div>
+                    <div class="chart-container">
+                        <canvas id="overallChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">📈 Compliance Distribution</div>
+                    <div class="chart-container">
+                        <canvas id="complianceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top/Bottom Performers -->
+            <div class="top-bottom-section">
+                <div class="list-card">
+                    <div class="list-title">⭐ Top 5 Most Compliant Hosts</div>
+                    <div id="topHostsList"></div>
+                </div>
+                <div class="list-card">
+                    <div class="list-title">⚠️ Hosts Needing Attention</div>
+                    <div id="bottomHostsList"></div>
+                </div>
+            </div>
+
+            <!-- Excluded Hosts Info -->
+            <div id="excludedInfo" class="excluded-hosts-info">
+                <strong>⚠️ Excluded Hosts:</strong> <span id="excludedList"></span>
+                <span class="excluded-badge" id="excludedCount">0 hidden</span>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <select id="hostType" onchange="loadHosts()">
+                    <option value="all">All Hosts</option>
+                    <option value="windows" selected>Windows Hosts</option>
+                    <option value="linux">Linux Hosts</option>
+                </select>
+                <input type="text" id="searchBox" placeholder="Search by name or IP..." oninput="displayHosts(allHosts)">
+                <input type="text" id="excludeBox" placeholder="Exclude hosts (comma-separated)..." style="min-width: 350px;" oninput="saveExclusionList()" title="Example: test, zabbix, 192.168">
+                <button onclick="loadHosts()">🔄 Refresh</button>
+                <button class="export-btn" onclick="exportCSV()">📥 Export CSV</button>
+                <button class="clear-btn" onclick="clearExclusions()">🗑️ Clear Exclusions</button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <div id="hostCount" class="host-count">Loading...</div>
+                <div id="loading" class="loading">Loading hosts...</div>
+                <div id="tableContainer" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allHosts = [];
+        let excludedHosts = [];
+        let charts = {
+            overall: null,
+            compliance: null
+        };
+
+        window.onload = async function() {
+            loadExclusionList();
+
+            try {
+                const response = await fetch('/api/check-session');
+                const data = await response.json();
+
+                if (data.authenticated) {
+                    showDashboard(data.username);
+                    loadHosts();
+                } else {
+                    showLogin();
+                }
+            } catch (error) {
+                console.error('Session check failed:', error);
+                showLogin();
+            }
+        };
+
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+            const loginBtn = document.getElementById('loginBtn');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing In...';
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    successMsg.textContent = 'Login successful! Redirecting...';
+                    successMsg.style.display = 'block';
+
+                    setTimeout(() => {
+                        showDashboard(data.username);
+                        loadHosts();
+                    }, 500);
+                } else {
+                    errorMsg.textContent = data.message || 'Invalid credentials or Zabbix connection failed';
+                    errorMsg.style.display = 'block';
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorMsg.textContent = 'Network error. Please check your connection and try again.';
+                errorMsg.style.display = 'block';
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign In';
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await fetch('/api/logout', {
+                    method: 'POST'
+                });
+                showLogin();
+
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            } catch (error) {
+                console.error('Logout error:', error);
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboardPage').style.display = 'none';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+        }
+
+        function showDashboard(username) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboardPage').style.display = 'block';
+            document.getElementById('currentUser').textContent = username;
+        }
+
+        function saveExclusionList() {
+            const excludeBox = document.getElementById('excludeBox');
+            const excludeText = excludeBox.value.trim();
+
+            if (excludeText) {
+                excludedHosts = excludeText.split(',').map(h => h.trim().toLowerCase()).filter(h => h);
+                localStorage.setItem('excludedHosts', JSON.stringify(excludedHosts));
+            } else {
+                excludedHosts = [];
+                localStorage.removeItem('excludedHosts');
+            }
+
+            displayHosts(allHosts);
+            updateExcludedInfo();
+        }
+
+        function loadExclusionList() {
+            const saved = localStorage.getItem('excludedHosts');
+            if (saved) {
+                excludedHosts = JSON.parse(saved);
+                document.getElementById('excludeBox').value = excludedHosts.join(', ');
+                updateExcludedInfo();
+            }
+        }
+
+        function clearExclusions() {
+            excludedHosts = [];
+            document.getElementById('excludeBox').value = '';
+            localStorage.removeItem('excludedHosts');
+            displayHosts(allHosts);
+            updateExcludedInfo();
+        }
+
+        function updateExcludedInfo() {
+            const infoDiv = document.getElementById('excludedInfo');
+            const listSpan = document.getElementById('excludedList');
+            const countBadge = document.getElementById('excludedCount');
+
+            if (excludedHosts.length > 0) {
+                infoDiv.classList.add('show');
+                listSpan.textContent = excludedHosts.join(', ');
+
+                const excludedCount = allHosts.filter(host =>
+                    excludedHosts.some(excluded =>
+                        host.name.toLowerCase().includes(excluded) ||
+                        host.ip.toLowerCase().includes(excluded)
+                    )
+                ).length;
+
+                countBadge.textContent = `${excludedCount} hidden`;
+            } else {
+                infoDiv.classList.remove('show');
+            }
+        }
+
+        function parsePatchDate(dateStr) {
+            if (!dateStr || dateStr === 'N/A' || dateStr === 'Updates Disabled') {
+                return null;
+            }
+
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0]);
+                const month = parseInt(parts[1]) - 1;
+                const year = parseInt(parts[2]);
+                if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+                    return new Date(year, month, day);
+                }
+            }
+
+            const date = new Date(dateStr);
+            if (!isNaN(date.getTime())) {
+                return date;
+            }
+
+            return null;
+        }
+
+        function getDaysSincePatch(patchDateStr) {
+            const patchDate = parsePatchDate(patchDateStr);
+            if (!patchDate) {
+                return null;
+            }
+
+            const today = new Date();
+            const diffTime = today - patchDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        function calculateCompliance(host) {const isWindows = host.os_version && (
+        host.os_version.includes('Windows') ||
+        host.os_version.includes('Microsoft')
+    );
+
+    let deployed = 0;
+    let totalItems = 0;
+
+    // COMMON CHECKS (both Windows and Linux)
+
+    // 1. CrowdStrike
+    if (host.crowdstrike === 'Yes' || host.crowdstrike === 'Monitored') {
+        deployed++;
+    }
+    totalItems++;
+
+    // 2. Tenable
+    if (host.tenable === 'Yes' || host.tenable === 'Monitored') {
+        deployed++;
+    }
+    totalItems++;
+
+    // 3. Last Patch (current if < 90 days)
+    const daysSincePatch = getDaysSincePatch(host.last_patch_date);
+    if (daysSincePatch !== null && daysSincePatch < 90) {
+        deployed++;
+    }
+    totalItems++;
+
+    // WINDOWS ONLY: MFA and Wazuh (4th and 5th parameters)
+    if (isWindows) {
+        // 4. MFA
+        if (host.mfa === 'Yes' || host.mfa === 'Monitored' || host.mfa === 'Enabled') {
+            deployed++;
+        }
+        totalItems++;
+
+        // 5. Wazuh
+        if (host.wazuh === 'Yes' || host.wazuh === 'Monitored' || host.wazuh === 'Enabled') {
+            deployed++;
+        }
+        totalItems++;
+    }
+
+    // Calculate percentage
+    return Math.round((deployed / totalItems) * 100);
+    }
+
+        async function loadHosts() {
+            const hostType = document.getElementById('hostType').value;
+            console.log('Loading:', hostType);
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('tableContainer').style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/hosts?type=${hostType}`);
+
+                if (response.status === 401) {
+                    showLogin();
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Received:', data.length, 'hosts');
+                allHosts = data;
+
+                allHosts.forEach(host => {
+                    host.complianceScore = calculateCompliance(host);
+                    host.daysSincePatch = getDaysSincePatch(host.last_patch_date);
+                });
+
+                updateStatistics(allHosts);
+                updateCharts(allHosts);
+                updateTopBottomLists(allHosts);
+                displayHosts(allHosts);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').innerHTML =
+                    '<div style="color: red;">Error loading data. Please try again.</div>';
+            }
+        }
+
+        function updateStatistics(hosts) {
+            const total = hosts.length;
+
+    const countDeployed = (field) => {
+        return hosts.filter(h =>
+            h[field] === 'Yes' ||
+            h[field] === 'Monitored' ||
+            h[field] === 'Enabled'
+        ).length;
+    };
+
+    const crowdstrike = countDeployed('crowdstrike');
+    const tenable = countDeployed('tenable');
+
+    // Separate Windows and Linux hosts
+    const windowsHosts = hosts.filter(h =>
+        h.os_version && (h.os_version.includes('Windows') || h.os_version.includes('Microsoft'))
+    );
+    const linuxHosts = hosts.filter(h =>
+        h.os_version && h.os_version.includes('Linux')
+    );
+
+    // Wazuh - only count Windows hosts
+    const wazuh = windowsHosts.filter(h =>
+        h.wazuh === 'Yes' || h.wazuh === 'Monitored' || h.wazuh === 'Enabled'
+    ).length;
+
+    // MFA - only count Windows hosts
+    const mfa = windowsHosts.filter(h =>
+        h.mfa === 'Yes' || h.mfa === 'Monitored' || h.mfa === 'Enabled'
+    ).length;
+
+    const avgCompliance = Math.round(
+        hosts.reduce((sum, host) => sum + host.complianceScore, 0) / total
+    );
+
+    document.getElementById('totalHosts').textContent = total;
+    document.getElementById('avgCompliance').textContent = avgCompliance + '%';
+
+    document.getElementById('crowdstrikeCount').textContent = crowdstrike;
+    document.getElementById('crowdstrikePercent').textContent =
+        Math.round((crowdstrike / total) * 100) + '%';
+
+    document.getElementById('tenableCount').textContent = tenable;
+    document.getElementById('tenablePercent').textContent =
+        Math.round((tenable / total) * 100) + '%';
+
+    document.getElementById('wazuhCount').textContent = wazuh;
+    const wazuhPercent = windowsHosts.length > 0 ? Math.round((wazuh / windowsHosts.length) * 100) : 0;
+    const wazuhEl = document.getElementById('wazuhPercent');
+    wazuhEl.textContent = wazuhPercent + '% (Windows)';
+    wazuhEl.className = 'stat-percentage ' +
+        (wazuhPercent >= 80 ? 'good' : wazuhPercent >= 50 ? 'warning' : 'critical');
+
+        }
+
+        function updateCharts(hosts) {
+            const total = hosts.length;
+
+    const countDeployed = (field) => {
+        return hosts.filter(h =>
+            h[field] === 'Yes' ||
+            h[field] === 'Monitored' ||
+            h[field] === 'Enabled'
+        ).length;
+    };
+
+    const currentPatches = hosts.filter(h =>
+        h.daysSincePatch !== null && h.daysSincePatch < 90
+    ).length;
+
+    // Separate Windows and Linux hosts
+    const windowsHosts = hosts.filter(h =>
+        h.os_version && (h.os_version.includes('Windows') || h.os_version.includes('Microsoft'))
+    );
+    const linuxHosts = hosts.filter(h =>
+        h.os_version && h.os_version.includes('Linux')
+    );
+
+    // Wazuh - only Windows
+    const wazuhWindows = windowsHosts.filter(h =>
+        h.wazuh === 'Yes' || h.wazuh === 'Monitored' || h.wazuh === 'Enabled'
+    ).length;
+    const wazuhPercent = windowsHosts.length > 0 ?
+        Math.round((wazuhWindows / windowsHosts.length) * 100) : 0;
+
+    // MFA - only Windows
+    const mfaWindows = windowsHosts.filter(h =>
+        h.mfa === 'Yes' || h.mfa === 'Monitored' || h.mfa === 'Enabled'
+    ).length;
+    const mfaPercent = windowsHosts.length > 0 ?
+        Math.round((mfaWindows / windowsHosts.length) * 100) : 0;
+
+    const coverage = {
+        crowdstrike: countDeployed('crowdstrike'),
+        tenable: countDeployed('tenable'),
+        mfa: mfaWindows,
+        patches: currentPatches,
+        wazuh: wazuhWindows
+    };
+
+    const coveragePercent = [
+        Math.round((coverage.crowdstrike / total) * 100),
+        Math.round((coverage.tenable / total) * 100),
+        mfaPercent,
+        Math.round((coverage.patches / total) * 100),
+        wazuhPercent
+    ];
+
+    if (charts.overall) charts.overall.destroy();
+    charts.overall = new Chart(document.getElementById('overallChart'), {
+        type: 'bar',
+        data: {
+            labels: ['CrowdStrike', 'Tenable', 'MFA (Windows)', 'Patches Current', 'Wazuh (Windows)'],
+            datasets: [{
+                label: 'Coverage %',
+                data: coveragePercent,
+                backgroundColor: [
+                    '#d32f2f',
+                    '#1976d2',
+                    '#f57c00',
+                    '#9c27b0',
+                    '#388e3c'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const tool = context.label;
+                            const percent = context.parsed.x;
+                            const count = Object.values(coverage)[context.dataIndex];
+                            let denominator = total;
+                            if (tool.includes('Windows')) {
+                                denominator = windowsHosts.length;
+                            }
+                            return `${tool}: ${count}/${denominator} hosts (${percent}%)`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const excellent = hosts.filter(h => h.complianceScore >= 80).length;
+    const good = hosts.filter(h => h.complianceScore >= 50 && h.complianceScore < 80).length;
+    const poor = hosts.filter(h => h.complianceScore < 50).length;
+
+    if (charts.compliance) charts.compliance.destroy();
+    charts.compliance = new Chart(document.getElementById('complianceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Excellent (≥80%)', 'Good (50-79%)', 'Needs Work (<50%)'],
+            datasets: [{
+                data: [excellent, good, poor],
+                backgroundColor: ['#4caf50', '#ff9800', '#d32f2f'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label;
+                            const value = context.parsed;
+                            const percent = Math.round((value / total) * 100);
+                            return `${label}: ${value} hosts (${percent}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+        }
+
+        function updateTopBottomLists(hosts) {
+            const sorted = [...hosts].sort((a, b) => b.complianceScore - a.complianceScore);
+
+            const top5 = sorted.slice(0, 5);
+            let topHTML = '';
+            top5.forEach(host => {
+                const className = host.complianceScore >= 80 ? 'good' :
+                                 host.complianceScore >= 50 ? 'warning' : 'critical';
+                topHTML += `
+                    <div class="host-list-item ${className}">
+                        <div class="host-name">${host.name.substring(0, 30)}</div>
+                        <div class="host-score ${className}">${host.complianceScore}%</div>
+                    </div>
+                `;
+            });
+            document.getElementById('topHostsList').innerHTML = topHTML || '<p style="color: #999; padding: 20px; text-align: center;">No data</p>';
+
+            const needsAttention = sorted.filter(h => h.complianceScore < 80).slice(0, 5);
+            let bottomHTML = '';
+            needsAttention.forEach(host => {
+                const className = host.complianceScore >= 50 ? 'warning' : 'critical';
+                bottomHTML += `
+                    <div class="host-list-item ${className}">
+                        <div class="host-name">${host.name.substring(0, 30)}</div>
+                        <div class="host-score ${className}">${host.complianceScore}%</div>
+                    </div>
+                `;
+            });
+            document.getElementById('bottomHostsList').innerHTML = bottomHTML || '<p style="color: #4caf50; padding: 20px; text-align: center;">All hosts excellent! 🎉</p>';
+        }
+
+        function displayHosts(hosts) {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+    const hostType = document.getElementById('hostType').value;
+
+    let filtered = hosts.filter(host => {
+        const shouldExclude = excludedHosts.some(excluded =>
+            host.name.toLowerCase().includes(excluded) ||
+            host.ip.toLowerCase().includes(excluded)
+        );
+        return !shouldExclude;
+    });
+
+    if (searchTerm) {
+        filtered = filtered.filter(host =>
+            host.name.toLowerCase().includes(searchTerm) ||
+            host.ip.toLowerCase().includes(searchTerm)
+        );
+    }
+
+    const total = hosts.length;
+    const excludedCount = hosts.length - hosts.filter(host => {
+        const shouldExclude = excludedHosts.some(excluded =>
+            host.name.toLowerCase().includes(excluded) ||
+            host.ip.toLowerCase().includes(excluded)
+        );
+        return !shouldExclude;
+    }).length;
+
+    let countText = `Showing ${filtered.length} ${hostType} hosts (Total: ${total}`;
+    if (excludedCount > 0) {
+        countText += `, ${excludedCount} excluded`;
+    }
+    countText += ')';
+    document.getElementById('hostCount').innerHTML = countText;
+
+    if (filtered.length === 0) {
+        document.getElementById('tableContainer').innerHTML =
+            '<div style="text-align: center; padding: 40px; color: #999;">No hosts found</div>';
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('tableContainer').style.display = 'block';
+        return;
+    }
+
+    // Determine which columns to show based on host type
+    const showWazuh = hostType !== 'linux';
+    const showMFA = hostType !== 'linux';
+
+    // Build table header dynamically
+    let headerHtml = `<table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>IP Address</th>
+                <th>Compliance</th>
+                <th>Location</th>
+                <th>OS Version</th>
+                <th>Status</th>
+                <th>Patch Version</th>
+                <th>Last Patch</th>`;
+
+    if (showWazuh) {
+        headerHtml += `<th>Wazuh</th>`;
+    }
+
+    if (showMFA) {
+        headerHtml += `<th>MFA</th>`;
+    }
+
+    headerHtml += `
+                <th>CrowdStrike</th>
+                <th>Tenable</th>
+            </tr>
+        </thead>
+        <tbody>`;
+
+    filtered.forEach(host => {
+        const getClass = (val) => val === 'Monitored' ? ' class="status-monitored"' : '';
+        const complianceClass = host.complianceScore >= 80 ? 'excellent' :
+                               host.complianceScore >= 50 ? 'good' : 'poor';
+
+        let patchClass = '';
+        let patchDisplay = host.last_patch_date;
+        if (host.daysSincePatch !== null) {
+            if (host.daysSincePatch > 90) {
+                patchClass = 'critical';
+                patchDisplay = `${host.last_patch_date} (${host.daysSincePatch}d)`;
+            } else if (host.daysSincePatch >= 80) {
+                patchClass = 'warning';
+                patchDisplay = `${host.last_patch_date} (${host.daysSincePatch}d)`;
+            } else {
+                patchClass = 'current';
+                patchDisplay = `${host.last_patch_date} (${host.daysSincePatch}d)`;
+            }
+        }
+
+        headerHtml += `<tr>
+            <td><strong>${host.name}</strong></td>
+            <td>${host.ip}</td>
+            <td><span class="compliance-score ${complianceClass}">${host.complianceScore}%</span></td>
+            <td>${host.location}</td>
+            <td>${host.os_version}</td>
+            <td${getClass(host.status)}>${host.status}</td>
+            <td>${host.patch_version}</td>
+            <td>${patchClass ? `<span class="patch-status ${patchClass}">${patchDisplay}</span>` : patchDisplay}</td>`;
+
+        if (showWazuh) {
+            headerHtml += `<td>${host.wazuh}</td>`;
+        }
+
+        if (showMFA) {
+            headerHtml += `<td>${host.mfa}</td>`;
+        }
+
+        headerHtml += `
+            <td>${host.crowdstrike}</td>
+            <td>${host.tenable}</td>
+        </tr>`;
+    });
+
+    headerHtml += '</tbody></table>';
+    document.getElementById('tableContainer').innerHTML = headerHtml;
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('tableContainer').style.display = 'block';
+
+    updateExcludedInfo();
+        }
+
+        function exportCSV() {
+            const hostType = document.getElementById('hostType').value;
+            window.location.href = `/api/export?type=${hostType}`;
+            console.log('Exporting:', hostType, 'hosts');
+        }
+    </script>
+</body>
+</html>
